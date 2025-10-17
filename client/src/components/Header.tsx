@@ -1,5 +1,7 @@
-import { Phone, Globe } from "lucide-react";
+import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import hhsFullLogo from "@assets/full logo_1760677029677.png";
+import hhsGlobeLogo from "@assets/Globe logo_1760677029677.png";
 
 export function Header() {
   return (
@@ -7,9 +9,12 @@ export function Header() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 sm:h-20 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-primary flex items-center justify-center" data-testid="img-logo">
-              <Globe className="h-6 w-6 sm:h-7 sm:w-7 text-primary-foreground" />
-            </div>
+            <img 
+              src={hhsGlobeLogo} 
+              alt="Helping Hand Systems Logo" 
+              className="h-10 w-auto sm:h-14 object-contain"
+              data-testid="img-logo"
+            />
             <div className="hidden sm:block">
               <h1 className="text-lg font-semibold text-foreground">Helping Hand Systems</h1>
               <p className="text-xs text-muted-foreground">Solar Solutions for Texas</p>
