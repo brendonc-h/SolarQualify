@@ -1,6 +1,5 @@
 import { Upload, Edit3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import heroImage from "@assets/generated_images/Texas_home_with_solar_panels_834025a4.png";
 
 interface HeroProps {
   onUploadClick: () => void;
@@ -10,12 +9,7 @@ interface HeroProps {
 export function Hero({ onUploadClick, onManualClick }: HeroProps) {
   return (
     <section className="relative overflow-hidden">
-      <div 
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${heroImage})` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-[hsl(202,60%,25%)]/90 via-[hsl(202,60%,25%)]/85 to-[hsl(202,60%,25%)]/90" />
-      </div>
+      <div className="absolute inset-0 bg-gradient-to-br from-[hsl(202,60%,25%)] via-[hsl(202,60%,30%)] to-[hsl(202,45%,15%)]" />
       
       <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">
         <div className="max-w-4xl mx-auto text-center">
