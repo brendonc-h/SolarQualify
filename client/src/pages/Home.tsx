@@ -22,11 +22,12 @@ export default function Home() {
 
   const calculateQualificationMutation = useMutation({
     mutationFn: async (data: { monthlyBill: number; creditScore: number }) => {
-      return await apiRequest<QualificationResultType>(
+      const response = await apiRequest(
         "POST",
         "/api/calculate-qualification",
         data
       );
+      return await response.json() as QualificationResultType;
     },
     onSuccess: (result) => {
       setQualificationData(result);
@@ -43,7 +44,8 @@ export default function Home() {
 
   const submitLeadMutation = useMutation({
     mutationFn: async (data: InsertLead) => {
-      return await apiRequest("POST", "/api/leads", data);
+      const response = await apiRequest("POST", "/api/leads", data);
+      return await response.json();
     },
     onSuccess: () => {
       setStep("thankYou");
@@ -57,7 +59,7 @@ export default function Home() {
     },
   });
 
-  const handleFileUpload = (file: File) => {
+  const handleFileUpload = (file: File | null) => {
     setSelectedFile(file);
   };
 
@@ -68,11 +70,16 @@ export default function Home() {
     formData.append("file", selectedFile);
 
     try {
-      const result = await apiRequest<{ monthlyBill: number; creditScore: number }>(
-        "POST",
-        "/api/upload-bill",
-        formData
-      );
+      const response = await fetch("/api/upload-bill", {
+        method: "POST",
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to upload file");
+      }
+      
+      const result = await response.json() as { monthlyBill: number; creditScore: number };
       calculateQualificationMutation.mutate(result);
     } catch (error) {
       toast({

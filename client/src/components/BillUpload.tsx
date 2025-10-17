@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 interface BillUploadProps {
-  onFileSelect: (file: File) => void;
+  onFileSelect: (file: File | null) => void;
   onContinue: () => void;
 }
 
@@ -45,6 +45,7 @@ export function BillUpload({ onFileSelect, onContinue }: BillUploadProps) {
 
   const removeFile = () => {
     setSelectedFile(null);
+    onFileSelect(null);
   };
 
   return (
