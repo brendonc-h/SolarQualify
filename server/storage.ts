@@ -17,7 +17,8 @@ export class MemStorage implements IStorage {
   async createLead(insertLead: InsertLead): Promise<Lead> {
     const id = randomUUID();
     const lead: Lead = { 
-      ...insertLead, 
+      ...insertLead,
+      billFileName: insertLead.billFileName ?? null,
       id,
       createdAt: new Date(),
     };
