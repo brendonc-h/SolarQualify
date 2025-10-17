@@ -14,13 +14,14 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { DollarSign } from "lucide-react";
+import { DollarSign, ArrowLeft } from "lucide-react";
 
 interface ManualEntryProps {
   onSubmit: (data: z.infer<typeof manualEntrySchema>) => void;
+  onBack: () => void;
 }
 
-export function ManualEntry({ onSubmit }: ManualEntryProps) {
+export function ManualEntry({ onSubmit, onBack }: ManualEntryProps) {
   const form = useForm<z.infer<typeof manualEntrySchema>>({
     resolver: zodResolver(manualEntrySchema),
     defaultValues: {
@@ -111,14 +112,27 @@ export function ManualEntry({ onSubmit }: ManualEntryProps) {
               )}
             />
 
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              data-testid="button-submit-manual"
-            >
-              Check Qualification
-            </Button>
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onBack}
+                className="gap-2"
+                data-testid="button-back"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </Button>
+              <Button
+                type="submit"
+                size="lg"
+                className="flex-1"
+                data-testid="button-submit-manual"
+              >
+                Check Qualification
+              </Button>
+            </div>
           </form>
         </Form>
       </div>

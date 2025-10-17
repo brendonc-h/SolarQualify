@@ -1,4 +1,4 @@
-import { CheckCircle2, XCircle, ArrowRight, Sun, DollarSign, TrendingDown } from "lucide-react";
+import { CheckCircle2, XCircle, ArrowRight, ArrowLeft, Sun, DollarSign, TrendingDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { QualificationResult } from "@shared/schema";
@@ -6,9 +6,10 @@ import type { QualificationResult } from "@shared/schema";
 interface QualificationResultProps {
   result: QualificationResult;
   onContinue: () => void;
+  onBack: () => void;
 }
 
-export function QualificationResult({ result, onContinue }: QualificationResultProps) {
+export function QualificationResult({ result, onContinue, onBack }: QualificationResultProps) {
   const estimatedSavings = Math.round(result.monthlyBill * 0.7);
   const annualSavings = estimatedSavings * 12;
 
@@ -95,15 +96,27 @@ export function QualificationResult({ result, onContinue }: QualificationResultP
         </Card>
       )}
 
-      <Button
-        size="lg"
-        className="w-full gap-2"
-        onClick={onContinue}
-        data-testid="button-continue-results"
-      >
-        {result.qualifies ? 'Complete Your Application' : 'Explore Other Options'}
-        <ArrowRight className="h-5 w-5" />
-      </Button>
+      <div className="flex gap-3">
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={onBack}
+          className="gap-2"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </Button>
+        <Button
+          size="lg"
+          className="flex-1 gap-2"
+          onClick={onContinue}
+          data-testid="button-continue-results"
+        >
+          {result.qualifies ? 'Complete Your Application' : 'Explore Other Options'}
+          <ArrowRight className="h-5 w-5" />
+        </Button>
+      </div>
 
       {!result.qualifies && (
         <p className="text-sm text-center text-muted-foreground">

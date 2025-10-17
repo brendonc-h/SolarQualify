@@ -12,7 +12,7 @@ export function Header() {
             <img 
               src={hhsGlobeLogo} 
               alt="Helping Hand Systems Logo" 
-              className="h-10 w-auto sm:h-14 object-contain"
+              className="h-24 w-auto sm:h-24 object-contain"
               data-testid="img-logo"
             />
             <div className="hidden sm:block">

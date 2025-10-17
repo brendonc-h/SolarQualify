@@ -13,7 +13,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Shield } from "lucide-react";
+import { Shield, ArrowLeft } from "lucide-react";
 
 interface LeadCaptureFormProps {
   onSubmit: (data: z.infer<typeof insertLeadSchema>) => void;
@@ -25,9 +25,10 @@ interface LeadCaptureFormProps {
     billFileName?: string;
     entryMethod: string;
   };
+  onBack: () => void;
 }
 
-export function LeadCaptureForm({ onSubmit, isPending, prefilledData }: LeadCaptureFormProps) {
+export function LeadCaptureForm({ onSubmit, isPending, prefilledData, onBack }: LeadCaptureFormProps) {
   const form = useForm<z.infer<typeof insertLeadSchema>>({
     resolver: zodResolver(insertLeadSchema),
     defaultValues: {
@@ -175,15 +176,29 @@ export function LeadCaptureForm({ onSubmit, isPending, prefilledData }: LeadCapt
               </p>
             </div>
 
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={isPending}
-              data-testid="button-submit-lead"
-            >
-              {isPending ? "Submitting..." : "Get My Free Quote"}
-            </Button>
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onBack}
+                disabled={isPending}
+                className="gap-2"
+                data-testid="button-back"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </Button>
+              <Button
+                type="submit"
+                size="lg"
+                className="flex-1"
+                disabled={isPending}
+                data-testid="button-submit-lead"
+              >
+                {isPending ? "Submitting..." : "Get My Free Quote"}
+              </Button>
+            </div>
           </form>
         </Form>
       </div>

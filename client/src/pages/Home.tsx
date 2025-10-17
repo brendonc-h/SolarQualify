@@ -16,6 +16,7 @@ type Step = "hero" | "upload" | "manual" | "qualification" | "leadCapture" | "th
 
 export default function Home() {
   const [step, setStep] = useState<Step>("hero");
+  const [entryMethod, setEntryMethod] = useState<"upload" | "manual" | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [qualificationData, setQualificationData] = useState<QualificationResultType | null>(null);
   const { toast } = useToast();
@@ -100,8 +101,20 @@ export default function Home() {
 
   const handleStartOver = () => {
     setStep("hero");
+    setEntryMethod(null);
     setSelectedFile(null);
     setQualificationData(null);
+  };
+
+  const handleBack = () => {
+    if (step === "upload" || step === "manual") {
+      setStep("hero");
+      setSelectedFile(null);
+    } else if (step === "qualification") {
+      setStep(entryMethod || "hero");
+    } else if (step === "leadCapture") {
+      setStep("qualification");
+    }
   };
 
   const getCurrentStepNumber = (): 1 | 2 | 3 => {
@@ -116,8 +129,14 @@ export default function Home() {
       
       {step === "hero" ? (
         <Hero 
-          onUploadClick={() => setStep("upload")}
-          onManualClick={() => setStep("manual")}
+          onUploadClick={() => {
+            setEntryMethod("upload");
+            setStep("upload");
+          }}
+          onManualClick={() => {
+            setEntryMethod("manual");
+            setStep("manual");
+          }}
         />
       ) : (
         <>
@@ -131,17 +150,22 @@ export default function Home() {
                 <BillUpload
                   onFileSelect={handleFileUpload}
                   onContinue={handleUploadContinue}
+                  onBack={handleBack}
                 />
               )}
 
               {step === "manual" && (
-                <ManualEntry onSubmit={handleManualSubmit} />
+                <ManualEntry 
+                  onSubmit={handleManualSubmit}
+                  onBack={handleBack}
+                />
               )}
 
               {step === "qualification" && qualificationData && (
                 <QualificationResult
                   result={qualificationData}
                   onContinue={() => setStep("leadCapture")}
+                  onBack={handleBack}
                 />
               )}
 
@@ -156,6 +180,7 @@ export default function Home() {
                     billFileName: selectedFile?.name,
                     entryMethod: selectedFile ? "upload" : "manual",
                   }}
+                  onBack={handleBack}
                 />
               )}
 

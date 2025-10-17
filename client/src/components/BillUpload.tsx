@@ -1,14 +1,15 @@
 import { useCallback, useState } from "react";
-import { Upload, File, X, CheckCircle2 } from "lucide-react";
+import { Upload, File, X, CheckCircle2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 interface BillUploadProps {
   onFileSelect: (file: File | null) => void;
   onContinue: () => void;
+  onBack: () => void;
 }
 
-export function BillUpload({ onFileSelect, onContinue }: BillUploadProps) {
+export function BillUpload({ onFileSelect, onContinue, onBack }: BillUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
 
@@ -127,15 +128,27 @@ export function BillUpload({ onFileSelect, onContinue }: BillUploadProps) {
           )}
         </div>
 
-        <Button
-          size="lg"
-          className="w-full"
-          disabled={!selectedFile}
-          onClick={onContinue}
-          data-testid="button-continue-upload"
-        >
-          Continue to Qualification
-        </Button>
+        <div className="flex gap-3">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={onBack}
+            className="gap-2"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </Button>
+          <Button
+            size="lg"
+            className="flex-1"
+            disabled={!selectedFile}
+            onClick={onContinue}
+            data-testid="button-continue-upload"
+          >
+            Continue to Qualification
+          </Button>
+        </div>
       </div>
     </Card>
   );
