@@ -16,6 +16,8 @@ export const leads = pgTable("leads", {
   qualifies: text("qualifies").notNull(),
   billFileName: text("bill_file_name"),
   entryMethod: text("entry_method").notNull(),
+  roofType: text("roof_type"),
+  shading: text("shading"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

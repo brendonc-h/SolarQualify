@@ -1,47 +1,36 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Header } from "@/components/Header";
-import { Hero } from "@/components/Hero";
-import { ProgressIndicator } from "@/components/ProgressIndicator";
-import { BillUpload } from "@/components/BillUpload";
-import { ManualEntry } from "@/components/ManualEntry";
-import { QualificationResult } from "@/components/QualificationResult";
-import { LeadCaptureForm } from "@/components/LeadCaptureForm";
+import { ZipCodeStep } from "@/components/ZipCodeStep";
+import { AddressStep } from "@/components/AddressStep";
+import { ContactInfoStep } from "@/components/ContactInfoStep";
+import { BillStep } from "@/components/BillStep";
+import { BookingStep } from "@/components/BookingStep";
 import { ThankYou } from "@/components/ThankYou";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { QualificationResult as QualificationResultType, InsertLead } from "@shared/schema";
+import type { InsertLead } from "@shared/schema";
 
-type Step = "hero" | "upload" | "manual" | "qualification" | "leadCapture" | "thankYou";
+type Step = "zipCode" | "address" | "contact" | "bill" | "booking" | "thankYou";
+
+interface FormData {
+  zipCode: string;
+  address: string;
+  city: string;
+  roofType: string;
+  shading: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  monthlyBill: number;
+  billFileName?: string;
+  entryMethod: "upload" | "manual";
+}
 
 export default function Home() {
-  const [step, setStep] = useState<Step>("hero");
-  const [entryMethod, setEntryMethod] = useState<"upload" | "manual" | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [qualificationData, setQualificationData] = useState<QualificationResultType | null>(null);
+  const [step, setStep] = useState<Step>("zipCode");
+  const [formData, setFormData] = useState<Partial<FormData>>({});
   const { toast } = useToast();
-
-  const calculateQualificationMutation = useMutation({
-    mutationFn: async (data: { monthlyBill: number; creditScore: number }) => {
-      const response = await apiRequest(
-        "POST",
-        "/api/calculate-qualification",
-        data
-      );
-      return await response.json() as QualificationResultType;
-    },
-    onSuccess: (result) => {
-      setQualificationData(result);
-      setStep("qualification");
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to calculate qualification. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
 
   const submitLeadMutation = useMutation({
     mutationFn: async (data: InsertLead) => {
@@ -60,137 +49,132 @@ export default function Home() {
     },
   });
 
-  const handleFileUpload = (file: File | null) => {
-    setSelectedFile(file);
+  const handleZipCodeContinue = (zipCode: string) => {
+    setFormData({ ...formData, zipCode });
+    setStep("address");
   };
 
-  const handleUploadContinue = async () => {
-    if (!selectedFile) return;
-    
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-
-    try {
-      const response = await fetch("/api/upload-bill", {
-        method: "POST",
-        body: formData,
-      });
-      
-      if (!response.ok) {
-        throw new Error("Failed to upload file");
-      }
-      
-      const result = await response.json() as { monthlyBill: number; creditScore: number };
-      calculateQualificationMutation.mutate(result);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to process your bill. Please try manual entry.",
-        variant: "destructive",
-      });
-    }
+  const handleAddressContinue = (data: {
+    address: string;
+    city: string;
+    roofType: string;
+    shading: string;
+  }) => {
+    setFormData({ ...formData, ...data });
+    setStep("contact");
   };
 
-  const handleManualSubmit = (data: { monthlyBill: number; creditScore: number }) => {
-    calculateQualificationMutation.mutate(data);
+  const handleContactContinue = (data: {
+    fullName: string;
+    email: string;
+    phone: string;
+  }) => {
+    setFormData({ ...formData, ...data });
+    setStep("bill");
   };
 
-  const handleLeadSubmit = (data: InsertLead) => {
-    submitLeadMutation.mutate(data);
+  const handleBillContinue = (data: {
+    monthlyBill: number;
+    billFileName?: string;
+    entryMethod: "upload" | "manual";
+  }) => {
+    setFormData({ ...formData, ...data });
+    setStep("booking");
+  };
+
+  const handleScheduleCall = () => {
+    // Submit the lead data
+    const leadData: InsertLead = {
+      fullName: formData.fullName!,
+      email: formData.email!,
+      phone: formData.phone!,
+      address: formData.address!,
+      city: formData.city!,
+      zipCode: formData.zipCode!,
+      monthlyBill: formData.monthlyBill!,
+      creditScore: 700, // Default for now
+      qualifies: "yes",
+      billFileName: formData.billFileName,
+      entryMethod: formData.entryMethod!,
+      roofType: formData.roofType,
+      shading: formData.shading,
+    };
+    submitLeadMutation.mutate(leadData);
   };
 
   const handleStartOver = () => {
-    setStep("hero");
-    setEntryMethod(null);
-    setSelectedFile(null);
-    setQualificationData(null);
+    setStep("zipCode");
+    setFormData({});
   };
 
   const handleBack = () => {
-    if (step === "upload" || step === "manual") {
-      setStep("hero");
-      setSelectedFile(null);
-    } else if (step === "qualification") {
-      setStep(entryMethod || "hero");
-    } else if (step === "leadCapture") {
-      setStep("qualification");
+    const stepOrder: Step[] = ["zipCode", "address", "contact", "bill", "booking"];
+    const currentIndex = stepOrder.indexOf(step);
+    if (currentIndex > 0) {
+      setStep(stepOrder[currentIndex - 1]);
     }
-  };
-
-  const getCurrentStepNumber = (): 1 | 2 | 3 => {
-    if (step === "hero" || step === "upload" || step === "manual") return 1;
-    if (step === "qualification") return 2;
-    return 3;
   };
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       
-      {step === "hero" ? (
-        <Hero 
-          onUploadClick={() => {
-            setEntryMethod("upload");
-            setStep("upload");
-          }}
-          onManualClick={() => {
-            setEntryMethod("manual");
-            setStep("manual");
-          }}
-        />
-      ) : (
-        <>
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <ProgressIndicator currentStep={getCurrentStepNumber()} />
-          </div>
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
+        {step === "zipCode" && (
+          <ZipCodeStep
+            onContinue={handleZipCodeContinue}
+            initialValue={formData.zipCode}
+          />
+        )}
 
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
-            <div className="max-w-2xl mx-auto">
-              {step === "upload" && (
-                <BillUpload
-                  onFileSelect={handleFileUpload}
-                  onContinue={handleUploadContinue}
-                  onBack={handleBack}
-                />
-              )}
+        {step === "address" && (
+          <AddressStep
+            onContinue={handleAddressContinue}
+            onBack={handleBack}
+            initialData={{
+              address: formData.address,
+              city: formData.city,
+              roofType: formData.roofType,
+              shading: formData.shading,
+            }}
+          />
+        )}
 
-              {step === "manual" && (
-                <ManualEntry 
-                  onSubmit={handleManualSubmit}
-                  onBack={handleBack}
-                />
-              )}
+        {step === "contact" && (
+          <ContactInfoStep
+            onContinue={handleContactContinue}
+            onBack={handleBack}
+            initialData={{
+              fullName: formData.fullName,
+              email: formData.email,
+              phone: formData.phone,
+            }}
+          />
+        )}
 
-              {step === "qualification" && qualificationData && (
-                <QualificationResult
-                  result={qualificationData}
-                  onContinue={() => setStep("leadCapture")}
-                  onBack={handleBack}
-                />
-              )}
+        {step === "bill" && (
+          <BillStep
+            onContinue={handleBillContinue}
+            onBack={handleBack}
+            initialData={{
+              monthlyBill: formData.monthlyBill,
+              billFileName: formData.billFileName,
+            }}
+          />
+        )}
 
-              {step === "leadCapture" && qualificationData && (
-                <LeadCaptureForm
-                  onSubmit={handleLeadSubmit}
-                  isPending={submitLeadMutation.isPending}
-                  prefilledData={{
-                    monthlyBill: qualificationData.monthlyBill,
-                    creditScore: qualificationData.creditScore,
-                    qualifies: qualificationData.qualifies ? "yes" : "no",
-                    billFileName: selectedFile?.name,
-                    entryMethod: selectedFile ? "upload" : "manual",
-                  }}
-                  onBack={handleBack}
-                />
-              )}
+        {step === "booking" && formData.monthlyBill && (
+          <BookingStep
+            monthlyBill={formData.monthlyBill}
+            onScheduleCall={handleScheduleCall}
+            onBack={handleBack}
+          />
+        )}
 
-              {step === "thankYou" && (
-                <ThankYou onStartOver={handleStartOver} />
-              )}
-            </div>
-          </div>
-        </>
-      )}
+        {step === "thankYou" && (
+          <ThankYou onStartOver={handleStartOver} />
+        )}
+      </div>
     </div>
   );
 }
