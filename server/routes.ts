@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { insertLeadSchema, manualEntrySchema } from "@shared/schema";
 import multer from "multer";
 import { z } from "zod";
+import { registerWebhookRoutes } from "./integrations/webhook-routes";
+import { registerOAuthRoutes } from "./integrations/oauth-routes";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -20,7 +22,18 @@ const upload = multer({
   },
 });
 
+/**
+ * Register webhook routes that need raw body access
+ * Must be called BEFORE express.json() middleware
+ */
+export function registerWebhookRoutesEarly(app: Express) {
+  registerWebhookRoutes(app);
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Register OAuth routes for connecting ad accounts
+  registerOAuthRoutes(app);
+
   // Upload bill and extract data (simulated)
   app.post("/api/upload-bill", upload.single("file"), async (req, res) => {
     try {

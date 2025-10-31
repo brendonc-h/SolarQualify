@@ -103,10 +103,8 @@ export function BookingStep({ monthlyBill, onScheduleCall, onBack }: BookingStep
               <h4 className="font-bold text-base sm:text-lg mb-4">What's Included:</h4>
               <ul className="space-y-3">
                 {[
-                  "Free solar panel installation",
                   "25-year equipment warranty",
                   "Professional monitoring & maintenance",
-                  "Federal tax credit assistance",
                   "Increased home value",
                   "Protection from rising energy costs",
                 ].map((benefit, index) => (

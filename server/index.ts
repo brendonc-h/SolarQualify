@@ -1,8 +1,17 @@
 import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
+import { registerRoutes, registerWebhookRoutesEarly } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { config } from "dotenv";
+
+// Load environment variables from .env file
+config();
 
 const app = express();
+
+// Register webhook routes FIRST (before JSON middleware) for raw body access
+registerWebhookRoutesEarly(app);
+
+// Then add JSON middleware for other routes
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

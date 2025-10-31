@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Users, CheckCircle2, XCircle, Calendar, DollarSign } from "lucide-react";
 import type { Lead } from "@shared/schema";
 import { format } from "date-fns";
+import { IntegrationManager } from "./IntegrationManager";
 
 export function AdminDashboard() {
   const { data: leads, isLoading } = useQuery<Lead[]>({
@@ -63,17 +64,22 @@ export function AdminDashboard() {
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">Lead Dashboard</h1>
-            <p className="text-muted-foreground mt-1">Manage and export solar qualification leads</p>
+      <div className="space-y-8">
+        {/* Integration Manager Section */}
+        <IntegrationManager />
+
+        {/* Leads Section */}
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">Lead Dashboard</h1>
+              <p className="text-muted-foreground mt-1">Manage and export solar qualification leads</p>
+            </div>
+            <Button onClick={exportToCSV} disabled={!leads || leads.length === 0} data-testid="button-export">
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
           </div>
-          <Button onClick={exportToCSV} disabled={!leads || leads.length === 0} data-testid="button-export">
-            <Download className="h-4 w-4 mr-2" />
-            Export CSV
-          </Button>
-        </div>
 
         <div className="grid sm:grid-cols-3 gap-4">
           <Card className="p-6">
@@ -191,6 +197,7 @@ export function AdminDashboard() {
             </table>
           </div>
         </Card>
+        </div>
       </div>
     </div>
   );
